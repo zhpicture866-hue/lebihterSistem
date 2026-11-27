@@ -17,13 +17,13 @@ use App\Http\Controllers\AffiliatorController;
 use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\ProjectLevelController;
 use App\Http\Controllers\TerminSubscriptionController;
-use App\Http\Controllers\ContractorController;
+use App\Http\Controllers\DashboardFinanceController;
 use App\Http\Controllers\WorkerController;
 use App\Http\Controllers\EmployeeController;
 use App\Http\Controllers\InvestorController;
 use App\Http\Controllers\ArchitectController;
 use App\Http\Controllers\ProductController;
-use App\Http\Controllers\WarehouseController;
+use App\Http\Controllers\FinanceTargetController;
 use App\Http\Controllers\Sso\SsoController;
 use App\Http\Controllers\ProjectTypeController;
 use App\Http\Controllers\ProductCategoryController;
@@ -74,6 +74,12 @@ Route::middleware('auth')->group(function () {
     Route::get('/sso/authorize', [SsoController::class, 'authorize'])
         ->name('sso.authorize');
 });
+Route::get('/dashboard-finance', [DashboardFinanceController::class, 'index'])
+    ->middleware(['auth'])
+    ->name('dashboard-finance');
+Route::post('/dashboard-finance/target', [FinanceTargetController::class, 'store'])
+    ->middleware(['auth'])
+    ->name('dashboard-finance.target.store');
 Route::middleware(['auth', 'role:Super-Admin'])->group(function () {
     Route::resource('/menus', MenuController::class);
 });
