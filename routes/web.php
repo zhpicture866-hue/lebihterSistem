@@ -18,7 +18,7 @@ use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\ProjectLevelController;
 use App\Http\Controllers\TerminSubscriptionController;
 use App\Http\Controllers\DashboardFinanceController;
-use App\Http\Controllers\WorkerController;
+use App\Http\Controllers\MarketingChannelController;
 use App\Http\Controllers\EmployeeController;
 use App\Http\Controllers\InvestorController;
 use App\Http\Controllers\ArchitectController;
@@ -115,6 +115,7 @@ Route::middleware(['auth', 'permission:lihat daftar customer|lihat data customer
     ->group(function () {
         Route::get('/customers/generate-nic', [CustomersController::class, 'generateNicAjax'])->name('customers.generateNic');
         Route::resource('/customers', CustomersController::class)->whereUuid('customer');
+        Route::resource('marketing-channels', MarketingChannelController::class)->only(['index','store','update','destroy']);
     });
 
 Route::middleware(['auth', 'permission:lihat daftar affiliator|lihat data affiliator', 'activerole:Affiliator'])
