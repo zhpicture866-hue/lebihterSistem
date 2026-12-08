@@ -115,9 +115,10 @@ Route::middleware(['auth', 'permission:lihat daftar customer|lihat data customer
     ->group(function () {
         Route::get('/customers/generate-nic', [CustomersController::class, 'generateNicAjax'])->name('customers.generateNic');
         Route::resource('/customers', CustomersController::class)->whereUuid('customer');
-        Route::resource('marketing-channels', MarketingChannelController::class)->only(['index','store','update','destroy']);
     });
-
+Route::middleware(['auth', 'permission:lihat daftar channel'])->group(function () {
+        Route::resource('marketing-channels', MarketingChannelController::class)->only(['index','store','update','destroy']);
+});
 Route::middleware(['auth', 'permission:lihat daftar affiliator|lihat data affiliator', 'activerole:Affiliator'])
     ->group(function () {
         Route::get('/affiliators/generate-nia', [AffiliatorController::class, 'generateNiaAjax'])->name('affiliators.generateNia');
