@@ -157,29 +157,32 @@ document.addEventListener("DOMContentLoaded", function () {
             }, 200);
 
         }
-        const hoverCapable = window.matchMedia('(hover: hover)').matches;
-        const link = item.querySelector(':scope > .nav-link');
+const hoverCapable = window.matchMedia('(hover: hover)').matches;
+const link = item.querySelector(':scope > .nav-link');
 
-        if (!hoverCapable) {
-            link.addEventListener('click', function (e) {
-                if (!document.documentElement.classList.contains('sidebar-collapsed')) return;
-                e.preventDefault();
+// Layar sentuh (tablet): submenu mengambang dibuka dengan ketukan
+if (!hoverCapable && link) {
+    link.addEventListener('click', function (e) {
+        if (!document.documentElement.classList.contains('sidebar-collapsed')) return;
+        e.preventDefault();
 
-                const isOpen = submenu.classList.contains('show-floating');
+        const isOpen = submenu.classList.contains('show-floating');
 
-                // tutup floating lain
-                document.querySelectorAll('.submenu.show-floating').forEach(el => el.classList.remove('show-floating'));
-                document.querySelectorAll('.floating-active').forEach(el => el.classList.remove('floating-active'));
+        // tutup floating lain
+        document.querySelectorAll('.submenu.show-floating').forEach(el => el.classList.remove('show-floating'));
+        document.querySelectorAll('.floating-active').forEach(el => el.classList.remove('floating-active'));
 
-                if (!isOpen) showMenu();
-            });
-        }
-        if (window.innerWidth > 576 && hoverCapable) {
-            item.addEventListener('mouseenter', showMenu);
-            submenu.addEventListener('mouseenter', () => clearTimeout(timeout));
-            item.addEventListener('mouseleave', hideMenu);
-            submenu.addEventListener('mouseleave', hideMenu);
-        }
+        if (!isOpen) showMenu();
+    });
+}
+
+// Desktop dengan mouse: submenu mengambang muncul saat hover
+if (window.innerWidth > 576 && hoverCapable) {
+    item.addEventListener('mouseenter', showMenu);
+    submenu.addEventListener('mouseenter', () => clearTimeout(timeout));
+    item.addEventListener('mouseleave', hideMenu);
+    submenu.addEventListener('mouseleave', hideMenu);
+}
     });
 
 });
@@ -326,7 +329,7 @@ document.addEventListener('click', function(e){
     .logo-collapse{
         display:none !important;
     }
-
+    .logo-collapse img { height: 40px; width: auto; }
     /* submenu mobile jadi accordion */
     .submenu{
 
@@ -374,7 +377,54 @@ document.addEventListener('click', function(e){
         margin: 20px 16px 0;
         border-top: 1px solid #e9ecef;
     }
+    /* logo icon di dalam sidebar mobile */
+.navbar-vertical .sidebar-header {
+    display: flex !important;
+    align-items: center;
+    justify-content: flex-start;
+    padding: 16px 16px 8px;
+    min-height: 56px;
+}
 
+.navbar-vertical .sidebar-logo-wrapper {
+    display: block !important;
+    width: auto !important;
+    height: auto !important;
+    overflow: visible !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+}
+
+.navbar-vertical .sidebar-logo-wrapper .logo-expand {
+    display: none !important;
+}
+
+.navbar-vertical .sidebar-logo-wrapper .logo-collapse {
+    display: block !important;
+    width: auto !important;
+    height: auto !important;
+}
+
+.navbar-vertical .sidebar-logo-wrapper .logo-collapse img {
+    display: block !important;
+    height: 40px;
+    width: auto;
+    max-width: 100%;
+    object-fit: contain;
+    opacity: 1 !important;
+    visibility: visible !important;
+}
+
+/* blok kosong di bawah logo (isinya hanya elemen khusus desktop) */
+.navbar-vertical .navbar-nav.flex-row.d-lg-none {
+    display: none !important;
+}
+
+/* sembunyikan header mobile saat sidebar terbuka */
+body.sidebar-open .mobile-header,
+body:has(.navbar-vertical.show-sidebar) .mobile-header {
+    visibility: hidden;
+}
 }
 
 </style>
