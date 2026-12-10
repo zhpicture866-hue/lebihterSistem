@@ -36,8 +36,8 @@ use App\Http\Controllers\RabPackageController;
 use App\Http\Controllers\RabController;
 use App\Http\Controllers\JobCategoryController;
 use App\Http\Controllers\InvoiceBuildController;
-use App\Http\Controllers\BuildProcessItemController;
-use App\Http\Controllers\BuildDailyController;
+use App\Http\Controllers\Crm\TaskController;
+use App\Http\Controllers\Crm\ScriptController;
 use App\Http\Controllers\BuildWeeklyController;
 use App\Http\Controllers\BuildWeeklyPlanController;
 use App\Http\Controllers\AjaxController;
@@ -118,6 +118,18 @@ Route::middleware(['auth', 'permission:lihat daftar customer|lihat data customer
     });
 Route::middleware(['auth', 'permission:lihat daftar channel'])->group(function () {
         Route::resource('marketing-channels', MarketingChannelController::class)->only(['index','store','update','destroy']);
+});
+Route::middleware(config('crm.middleware'))->group(function () {
+    Route::get('/templates', [ScriptController::class, 'index'])->name('crm.templates.index');
+    Route::post('/templates', [ScriptController::class, 'store'])->name('crm.templates.store');
+    Route::put('/templates/{script}', [ScriptController::class, 'update'])->name('crm.templates.update');
+    Route::delete('/templates/{script}', [ScriptController::class, 'destroy'])->name('crm.templates.destroy');
+
+    Route::get('/tasks', [TaskController::class, 'index'])->name('crm.tasks.index');
+    Route::post('/tasks/customers/{customer}/input', [TaskController::class, 'input'])
+        ->whereUuid('customer')->name('crm.tasks.input');
+    Route::post('/tasks/{script}/{customer}/status', [TaskController::class, 'status'])
+        ->whereUuid('customer')->name('crm.tasks.status');
 });
 Route::middleware(['auth', 'permission:lihat daftar affiliator|lihat data affiliator', 'activerole:Affiliator'])
     ->group(function () {
