@@ -1,6 +1,41 @@
 @extends('layouts.website')
 @section('content')
 <style>
+.service-box{
+    position:relative;
+    z-index:1;
+}
+.service-box::before{
+    content:"";
+    position:absolute;
+    inset:0;
+    z-index:-1;
+    background:var(--bs-tertiary-bg);
+    border-radius:60% 40% 30% 70% / 60% 30% 70% 40%; /* bentuk blob */
+    opacity:0;
+    transform:scale(.92);
+    transition:opacity .35s, transform .35s, border-radius .6s;
+}
+.service-box:hover::before,
+.service-box.active::before{
+    opacity:1;
+    transform:scale(1);
+    border-radius:30% 70% 70% 30% / 30% 30% 70% 70%;
+}
+
+.service-icon{
+    width:72px; height:72px;
+    display:flex; align-items:center; justify-content:center;
+    font-size:32px;
+    color:var(--bs-body-color);
+    background:var(--bs-tertiary-bg);
+    border-radius:50% 40% 50% 60%;
+    transition:background .3s, color .3s;
+}
+.service-box:hover .service-icon{
+    background:var(--bs-primary);
+    color:#fff;
+}
 .hero{
     position: relative;
     margin-top: 0;
@@ -515,38 +550,71 @@
 /* ===== Layanan (data dari tabel projects) ===== */
 .service-section{ padding:0 5% 80px; max-width:1500px; margin:auto; }
 .service-grid{ display:grid; grid-template-columns:repeat(3, 1fr); gap:28px; }
-.service-card{
-    display:flex; flex-direction:column; gap:10px;
-    background:#fff; border-radius:16px; padding:28px;
-    color:inherit; text-decoration:none;
-    box-shadow:0 8px 24px rgba(0,0,0,.08);
-    transition:transform .25s, box-shadow .25s;
+.art-feature-img{ position:relative; }
+.art-feature-img img{ aspect-ratio:16/10; object-fit:cover; }
+
+.art-feature-img::before{
+    content:"";
+    position:absolute;
+    width:140px; height:140px;
+    z-index:-1;
+    background-image:radial-gradient(var(--bs-primary) 2px, transparent 2px);
+    background-size:16px 16px;
+    opacity:.35;
 }
-a.service-card:hover{ transform:translateY(-6px); box-shadow:0 16px 36px rgba(0,0,0,.14); color:inherit; }
-.service-card-icon{
-    width:52px; height:52px; border-radius:14px;
+.art-feature-img.dots-left::before{ left:-24px; bottom:-24px; }
+.art-feature-img.dots-right::before{ right:-24px; bottom:-24px; }
+
+.art-feature-placeholder{
+    aspect-ratio:16/10;
     display:flex; align-items:center; justify-content:center;
-    background:#fbee47; color:#b7965b; font-size:26px; margin-bottom:6px;
+    font-size:64px; color:var(--bs-secondary-color);
+    background:var(--bs-secondary-bg);
 }
-.service-card-category{
-    font-size:11px; font-weight:700; text-transform:uppercase;
-    letter-spacing:.5px; color:#b7965b;
+
+@media (max-width:767.98px){
+    .art-feature-img::before{ display:none; }
 }
-.service-card-title{ margin:0; font-size:19px; font-weight:700; line-height:1.35; color:#111; }
-.service-card-text{
-    margin:0; font-size:14px; line-height:1.6; color:#666;
-    display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden;
+
+/* ===== CTA Bergabung (gaya hero: gelap + aksen neon cyan) ===== */
+.cta-card{
+    position:relative;
+    overflow:hidden;
+    border-radius:20px;
+    background-color:#0b0d10;
+    background-image:url('{{ asset("images/lebihtersistem.jpeg") }}');
+    background-size:cover;
+    background-position:right center;
+    border:1px solid rgba(25,211,218,.18);
+    box-shadow:0 20px 60px rgba(0,0,0,.35), 0 0 0 1px rgba(255,255,255,.03) inset;
 }
-.service-card-meta{ display:flex; align-items:center; gap:6px; font-size:13px; color:#888; }
-.service-card-cta{
-    display:flex; align-items:center; gap:4px; margin-top:auto; padding-top:14px;
-    border-top:1px solid #f0f0f0; font-size:13px; font-weight:600; color:#000;
+/* lapisan gelap supaya teks tetap terbaca di atas garis neon */
+.cta-card::before{
+    content:"";
+    position:absolute;
+    inset:0;
+    background:linear-gradient(90deg, rgba(8,10,12,.92) 0%, rgba(8,10,12,.78) 50%, rgba(8,10,12,.55) 100%);
+    pointer-events:none;
 }
-@media (max-width:1100px){ .service-grid{ grid-template-columns:repeat(2, 1fr); } }
-@media (max-width:768px){
-    .service-section{ padding:0 5% 50px; }
-    .service-grid{ grid-template-columns:1fr; gap:20px; }
-    .service-card{ padding:22px; }
+.cta-card-body{ position:relative; z-index:1; }
+.cta-card h2{ font-size:clamp(24px, 3.2vw, 34px); }
+.cta-card-text{
+    color:rgba(255,255,255,.72);
+    font-size:16px;
+    line-height:1.7;
+}
+.btn-cta{
+    background:#19d3da;
+    color:#041417;
+    border:0;
+    box-shadow:0 0 24px rgba(25,211,218,.35);
+    transition:transform .2s, box-shadow .2s, background .2s;
+}
+.btn-cta:hover{
+    background:#3ee0e6;
+    color:#041417;
+    transform:translateY(-2px);
+    box-shadow:0 0 32px rgba(25,211,218,.55);
 }
 </style>
 <section class="hero">
@@ -605,27 +673,38 @@ a.service-card:hover{ transform:translateY(-6px); box-shadow:0 16px 36px rgba(0,
     $svcShowName  = collect(['layanan.show'])->first(fn ($r) => Route::has($r));
 @endphp
 @if ($projectTypes->isNotEmpty())
-<section class="event-section" id="layanan" style="padding-bottom:50px">
-    <div class="event-section-header" style="margin-bottom:0">
-        <h2>Layanan</h2>
-        <p>Pilihan layanan fotografi dan videografi untuk setiap momen berhargamu</p>
-    </div>
-</section>
-<section class="service-section">
-    <div class="service-grid">
-        @foreach ($projectTypes as $t)
-            @php $txt = \Illuminate\Support\Str::limit(trim(preg_replace('/\s+/', ' ', strip_tags((string) $t->description))), 130); @endphp
-            <{{ $svcShowName ? 'a' : 'div' }} @if ($svcShowName) href="{{ route($svcShowName, $t->code) }}" @endif class="service-card">
-                <div class="service-card-icon"><i class="ti {{ $t->icon }}"></i></div>
-                <h3 class="service-card-title">{{ $t->name }}</h3>
-                @if ($txt)<p class="service-card-text">{{ $txt }}</p>@endif
-                @if ($svcShowName)<span class="service-card-cta">Lihat Detail <i class="ti ti-arrow-right"></i></span>@endif
-            </{{ $svcShowName ? 'a' : 'div' }}>
-        @endforeach
+<section class="py-5" id="layanan">
+    <div class="container py-4">
+        <div class="row justify-content-center mb-5">
+            <div class="col-lg-7 text-center">
+                <h2 class="fw-bold">Layanan</h2>
+                <p class="text-muted">Pilihan layanan pengerjaan website dan hosting domain untuk setiap kebutuhanmu</p>
+            </div>
+        </div>
+
+        <div class="row justify-content-center">
+            @foreach ($projectTypes as $t)
+                @php
+                    $txt = \Illuminate\Support\Str::limit(trim(preg_replace('/\s+/', ' ', strip_tags((string) $t->description))), 130);
+                    $tag = $svcShowName ? 'a' : 'div';
+                @endphp
+                <div class="col-lg-4 col-md-6">
+                    <{{ $tag }} @if ($svcShowName) href="{{ route($svcShowName, $t->code) }}" @endif
+                        class="service-box d-block text-center text-decoration-none px-4 py-5 position-relative mb-4">
+                        <div class="service-box-content p-4">
+                            <div class="service-icon mx-auto mb-4">
+                                <i class="ti {{ $t->icon }}"></i>
+                            </div>
+                            <h4 class="mb-3 fs-5 fw-semibold text-body">{{ $t->name }}</h4>
+                            @if ($txt)<p class="text-muted mb-0">{{ $txt }}</p>@endif
+                        </div>
+                    </{{ $tag }}>
+                </div>
+            @endforeach
+        </div>
     </div>
 </section>
 @endif
-
 @php
     $articles = collect($articles ?? []);
     $artIndexUrl = collect(['artikel.index', 'articles.index'])->first(fn ($r) => Route::has($r));
@@ -637,59 +716,99 @@ a.service-card:hover{ transform:translateY(-6px); box-shadow:0 16px 36px rgba(0,
     $artText  = fn ($a) => data_get($a, 'excerpt') ?: \Illuminate\Support\Str::limit(trim(preg_replace('/\s+/', ' ', strip_tags(str_replace('<', ' <', (string) data_get($a, 'content'))))), 140);
 @endphp
 @if ($articles->isNotEmpty())
-<section class="event-section" style="padding-bottom:50px">
-    <div class="event-section-header" style="margin-bottom:0">
-        <h2>Artikel Terbaru</h2>
-        <p>Bacaan pilihan untuk menemani langkahmu bertumbuh</p>
-    </div>
-</section>
-<section class="article-section" id="artikel">
-    <div class="article-grid">
+<section class="py-5 bg-body-tertiary" id="artikel">
+    <div class="container py-4">
+        <div class="row justify-content-center mb-5">
+            <div class="col-lg-7 text-center">
+                <h2 class="fw-bold">Artikel Terbaru</h2>
+                <p class="text-muted">Bacaan pilihan untuk menemani langkahmu bertumbuh</p>
+            </div>
+        </div>
+
         @foreach ($articles->take(3) as $a)
-            @php $img = $artImg($a); $cat = $artCat($a); $date = data_get($a, 'published_at'); @endphp
-            <a href="{{ $artUrl($a) }}" class="article-card">
-                <div class="article-card-thumb">
-                    @if ($img)
-                        <img src="{{ asset('storage/' . $img) }}" alt="{{ $artTitle($a) }}" loading="lazy">
-                    @else
-                        <div class="article-card-thumb-placeholder"><i class="ti ti-article"></i></div>
-                    @endif
-                </div>
-                <div class="article-card-body">
-                    @if ($cat)
-                        <span class="article-card-category">{{ $cat }}</span>
-                    @endif
-                    <h3 class="article-card-title">{{ $artTitle($a) }}</h3>
-                    <p class="article-card-excerpt">{{ $artText($a) }}</p>
-                    <div class="article-card-footer">
-                        <span class="article-card-date">
-                            @if ($date)
-                                <i class="ti ti-calendar"></i> {{ \Illuminate\Support\Carbon::parse($date)->translatedFormat('d M Y') }}
+            @php
+                $img  = $artImg($a);
+                $cat  = $artCat($a);
+                $date = data_get($a, 'published_at');
+                $flip = $loop->even;
+            @endphp
+            <div class="row align-items-center {{ $loop->last ? '' : 'mb-5 pb-md-4' }}">
+
+                {{-- Gambar --}}
+                <div class="col-md-6 {{ $flip ? 'order-md-2 ms-md-auto' : '' }} mb-4 mb-md-0">
+                    <div class="art-feature-img {{ $flip ? 'dots-right' : 'dots-left' }}">
+                        <a href="{{ $artUrl($a) }}" class="d-block">
+                            @if ($img)
+                                <img src="{{ asset('storage/' . $img) }}" alt="{{ $artTitle($a) }}"
+                                     class="img-fluid d-block w-100 rounded shadow" loading="lazy">
+                            @else
+                                <div class="art-feature-placeholder rounded shadow">
+                                    <i class="ti ti-article"></i>
+                                </div>
                             @endif
-                        </span>
-                        <span class="article-card-cta">Baca <i class="ti ti-arrow-right"></i></span>
+                        </a>
                     </div>
                 </div>
-            </a>
+
+                {{-- Teks --}}
+                <div class="col-md-5 {{ $flip ? 'order-md-1' : 'ms-md-auto' }}">
+                    @if ($cat)
+                        <span class="badge bg-primary-subtle text-primary-emphasis mb-3">{{ $cat }}</span>
+                    @endif
+                    <h2 class="h3 mb-3">
+                        <a href="{{ $artUrl($a) }}" class="text-body text-decoration-none">{{ $artTitle($a) }}</a>
+                    </h2>
+                    <p class="text-muted mb-3">{{ $artText($a) }}</p>
+                    @if ($date)
+                        <p class="small text-muted mb-4">
+                            <i class="ti ti-calendar"></i>
+                            {{ \Illuminate\Support\Carbon::parse($date)->translatedFormat('d M Y') }}
+                        </p>
+                    @endif
+                    <a href="{{ $artUrl($a) }}" class="btn btn-primary">
+                        Baca selengkapnya <i class="ti ti-arrow-right ms-1"></i>
+                    </a>
+                </div>
+            </div>
         @endforeach
+
+        @if ($artIndexUrl)
+            <div class="text-center mt-5">
+                <a href="{{ route($artIndexUrl) }}" class="btn btn-outline-primary">
+                    Lihat Semua Artikel <i class="ti ti-arrow-right ms-1"></i>
+                </a>
+            </div>
+        @endif
     </div>
-    @if ($artIndexUrl)
-        <div class="article-more">
-            <a href="{{ route($artIndexUrl) }}" class="btn-article-more">Lihat Semua Artikel <i class="ti ti-arrow-right"></i></a>
-        </div>
-    @endif
 </section>
 @endif
-{{-- <section class="join-section">
-    <div class="join-card">
-        <h2>Bergabung Bersama Kami</h2>
-        <p>
-            Jadilah bagian dari Ruang Kembali — ikuti kajian, event, dan program
-            kebaikan yang membantu kamu terus bertumbuh.
-        </p>
-        <a href="{{ route('register') }}" class="btn-join">
-            Bergabung Sekarang <i class="ti ti-arrow-right"></i>
-        </a>
+
+<section class="py-5 bg-body" id="bergabung">
+    <div class="container py-4">
+        <div class="cta-card text-center">
+            <div class="cta-card-body mx-auto p-4 p-sm-5">
+                <div class="row justify-content-center">
+                    <div class="col-lg-10">
+                        <div class="p-3">
+                            <h2 class="text-white fw-semibold mb-4">Bergabung Bersama Kami</h2>
+                            <p class="cta-card-text mb-4 pb-3">
+                                Wujudkan website dan sistem yang lebih tertata bersama kami.
+                                Daftar sekarang dan mulai dari layanan yang kamu butuhkan.
+                            </p>
+                            @guest
+                                <a href="{{ route('register') }}" class="btn btn-cta rounded-pill px-4 py-2 fw-semibold">
+                                    Daftar Gratis
+                                </a>
+                            @else
+                                <a href="{{ route('dashboard') }}" class="btn btn-cta rounded-pill px-4 py-2 fw-semibold">
+                                    Buka Dashboard
+                                </a>
+                            @endguest
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
-</section> --}}
+</section>
 @endsection

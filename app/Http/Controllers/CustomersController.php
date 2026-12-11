@@ -598,6 +598,7 @@ public function update(Request $request, Customer $customer)
                 'religion_id' => $validated['religion_id'] ?? null,
                 'npwp' => $validated['npwp'] ?? null,
                 'address' => $validated['address'] ?? null,
+                'title' => $validated['title'] ?? null,
                 'province_id' => $validated['user_province_id'] ?? null,
                 'city_id' => $validated['user_city_id'] ?? null,
                 'district_id' => $validated['user_district_id'] ?? null,

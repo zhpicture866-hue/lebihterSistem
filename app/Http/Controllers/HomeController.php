@@ -28,7 +28,7 @@ $projectTypes = ProjectType::query()
                 ->take(12)
                 ->get()
             : collect();
-        JsonLd::setType('WebSite')->setTitle('ZH Picture')->setUrl(url('/'));
+        JsonLd::setType('WebSite')->setTitle('LebihTersistem')->setUrl(url('/'));
         return view('welcome', compact('projectTypes', 'articles'));
     }
 
@@ -55,7 +55,7 @@ $projectTypes = ProjectType::query()
         $rawDesc = (string) $event->deskripsi;
         $desc    = trim(preg_replace('/\s+/', ' ', strip_tags(str_replace('<', ' <', $rawDesc))));
         if ($desc === '') {
-            $desc = $title . ($location ? " di {$location}" : '') . '. Hubungi ZH Picture untuk informasi lengkap.';
+            $desc = $title . ($location ? " di {$location}" : '') . '. Hubungi LebihTersistem untuk informasi lengkap.';
         }
         $desc = Str::limit($desc, 160);
 
@@ -66,7 +66,7 @@ $projectTypes = ProjectType::query()
         SEOMeta::setCanonical($url);
 
         OpenGraph::setTitle($title)->setDescription($desc)->setUrl($url)
-            ->setType('website')->setSiteName('ZH Picture');
+            ->setType('website')->setSiteName('LebihTersistem');
         TwitterCard::setTitle($title)->setDescription($desc);
         JsonLd::setType('WebPage')->setTitle($title)->setDescription($desc)->setUrl($url);
 

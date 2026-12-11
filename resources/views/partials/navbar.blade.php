@@ -1,602 +1,180 @@
 @php
-    // Daftar layanan untuk dropdown (jenis proyek aktif). Kolom dibatasi agar ringan.
     $navProjectTypes = \App\Models\ProjectType::where('is_active', true)
         ->orderBy('name')
         ->get(['id', 'name', 'code']);
+
+    // Transparan hanya di halaman yang punya hero (beranda). Halaman lain langsung putih.
+    $navTransparent = request()->is('/');
 @endphp
 
-<header class="website-header">
-    <div class="website-navbar">
-        <button class="mobile-menu-btn" id="mobileMenuBtn">
-            <i class="ti ti-menu-2"></i>
-        </button>
-        <a href="/" class="website-logo">
-            <img src="{{ asset('images/logo-landscape.png') }}" alt="ZH Picture">
+<nav id="navbar"
+     class="navbar navbar-expand-lg fixed-top {{ $navTransparent ? 'nav-top' : 'nav-sticky' }}"
+     data-transparent="{{ $navTransparent ? '1' : '0' }}">
+    <div class="container">
+
+        <a class="navbar-brand" href="/">
+            <img src="{{ asset('images/logo-landscape.png') }}" alt="ZH Picture" class="nav-logo" height="48">
         </a>
-        <nav class="website-menu" id="websiteMenu">
-            <a href="/">HOME</a>
-            <div class="menu-dropdown">
-                <button type="button" class="menu-link">
-                    LAYANAN
-                    <i class="ti ti-chevron-down"></i>
-                </button>
-                <div class="mega-menu">
-                    @forelse ($navProjectTypes as $type)
-                        <a href="{{ route('layanan.show', $type->code) }}">{{ $type->name }}</a>
-                    @empty
-                        <span class="mega-menu-empty">Belum ada layanan tersedia</span>
-                    @endforelse
-                </div>
-            </div>
-            <a href="{{ route('artikel.index') }}">ARTIKEL</a>
-            {{-- <a href="#">PACKAGE</a> --}}
-            {{-- <div class="menu-dropdown">
-                <button type="button" class="menu-link">
-                    PORTOFOLIO
-                    <i class="ti ti-chevron-down"></i>
-                </button>
-                <div class="mega-menu">
-                    <a href="#">Wedding</a>
-                    <a href="#">Event</a>
-                    <a href="#">Film</a>
-                    <a href="#">Social Media Management</a>
-                    <a href="#">Branding</a>
-                    <a href="#">Collaboration</a>
-                </div>
-            </div> --}}
-            <a href="{{ route('register') }}">BERGABUNG</a>
-            <a href="#">TENTANG KAMI</a>
-        </nav>
-        <div class="website-icons">
-            <a href="#"><i class="ti ti-search"></i></a>
-            <a href="#"><i class="ti ti-shopping-bag"></i></a>
-            <div class="user-dropdown" id="userDropdown">
-                <button class="user-btn" id="userBtn">
+
+        {{-- Ikon user + hamburger (mobile) --}}
+        <div class="d-flex align-items-center gap-4 ms-auto order-lg-3">
+            <a href="#" class="nav-icon d-none d-lg-block" aria-label="Cari"><i class="ti ti-search"></i></a>
+            <a href="#" class="nav-icon d-none d-lg-block" aria-label="Keranjang"><i class="ti ti-shopping-bag"></i></a>
+
+            <div class="dropdown">
+                <button type="button" class="nav-icon btn border-0 p-0" data-bs-toggle="dropdown"
+                        aria-expanded="false" aria-label="Akun">
                     <i class="ti ti-user"></i>
                 </button>
-                <div class="user-menu">
+                <ul class="dropdown-menu dropdown-menu-end shadow border-0 rounded-3">
                     @guest
-                        <a href="{{ route('login') }}">
-                            <i class="ti ti-login"></i>
-                            Masuk
-                        </a>
-
-                        <a href="{{ route('register') }}">
-                            <i class="ti ti-user-plus"></i>
-                            Daftar
-                        </a>
+                        <li><a class="dropdown-item py-2" href="{{ route('login') }}"><i class="ti ti-login me-2"></i>Masuk</a></li>
+                        <li><a class="dropdown-item py-2" href="{{ route('register') }}"><i class="ti ti-user-plus me-2"></i>Daftar</a></li>
                     @else
-                        <a href="{{ route('dashboard') }}">
-                            <i class="ti ti-layout-dashboard"></i>
-                            Dashboard
-                        </a>
-
-                        <form action="{{ route('logout') }}" method="POST">
-                            @csrf
-                            <button type="submit">
-                                <i class="ti ti-logout"></i>
-                                Logout
-                            </button>
-                        </form>
+                        <li><a class="dropdown-item py-2" href="{{ route('dashboard') }}"><i class="ti ti-layout-dashboard me-2"></i>Dashboard</a></li>
+                        <li>
+                            <form action="{{ route('logout') }}" method="POST">
+                                @csrf
+                                <button type="submit" class="dropdown-item py-2"><i class="ti ti-logout me-2"></i>Logout</button>
+                            </form>
+                        </li>
                     @endguest
-                </div>
+                </ul>
             </div>
+
+            <button class="navbar-toggler border-0 px-1" type="button" data-bs-toggle="collapse"
+                    data-bs-target="#navbarCollapse" aria-controls="navbarCollapse"
+                    aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
         </div>
+
+        {{-- Menu --}}
+        <div class="collapse navbar-collapse order-lg-2" id="navbarCollapse">
+            <ul class="navbar-nav ms-auto me-lg-4 text-uppercase fw-semibold small">
+                <li class="nav-item">
+                    <a class="nav-link {{ request()->is('/') ? 'active' : '' }}" href="/">Home</a>
+                </li>
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle {{ request()->routeIs('layanan.*') ? 'active' : '' }}"
+                       href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Layanan</a>
+                    <ul class="dropdown-menu shadow border-0 rounded-3">
+                        @forelse ($navProjectTypes as $type)
+                            <li><a class="dropdown-item py-2" href="{{ route('layanan.show', $type->code) }}">{{ $type->name }}</a></li>
+                        @empty
+                            <li><span class="dropdown-item-text text-muted">Belum ada layanan tersedia</span></li>
+                        @endforelse
+                    </ul>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {{ request()->routeIs('artikel.*') ? 'active' : '' }}" href="{{ route('artikel.index') }}">Artikel</a>
+                </li>
+                {{-- <li class="nav-item">
+                    <a class="nav-link" href="{{ route('register') }}">Bergabung</a>
+                </li> --}}
+                <li class="nav-item">
+                    <a class="nav-link" href="#">Tentang Kami</a>
+                </li>
+            </ul>
+        </div>
+
     </div>
-    <div class="mobile-overlay" id="mobileOverlay"></div>
-</header>
+</nav>
+
 <style>
-.website-header{
-    position:fixed;
-    top:20px;
-    left:0;
-    width:100%;
-    z-index:9999;
-}
-.website-navbar {
-    position: relative;
-
-    width: min(92%, 1500px);
-    margin: auto;
-
-    height: 72px;
-    padding: 0 32px;
-
-    background: #fff;
-    border-radius: 22px;
-    box-shadow: 0 15px 40px rgba(0, 0, 0, .15);
-
-    display: flex;
-    align-items: center;
-}
-.website-logo img{
-    height:64px;
-    position: absolute;
-    left: 32px;
-    top: 50%;
-    transform: translateY(-50%);
-}
-.website-menu{
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    transform: translate(-50%, -50%);
-
-    display: flex;
-    align-items: center;
-    gap: 30px;
-}
-.website-menu>a,
-.menu-link{
-    background:none;
-    border:none;
-    color:#111;
-    text-decoration:none;
-    font-size:14px;
-    font-weight:600;
-    letter-spacing:.4px;
-
-    cursor:pointer;
-
-    display:flex;
-
-    align-items:center;
-
-    gap:5px;
-
-    transition:.25s;
-
+#navbar{
+    padding:14px 0;
+    background:transparent;
+    transition:background-color .3s ease, box-shadow .3s ease, padding .3s ease;
+    z-index:1030;
 }
 
-.website-menu>a:hover,
-.menu-link:hover{
+/* ===== State: di atas (transparan) ===== */
+#navbar .nav-link,
+#navbar .nav-icon{ color:#fff; letter-spacing:.4px; transition:color .25s; }
+#navbar .nav-link:hover,
+#navbar .nav-link.active{ color:rgba(255,255,255,.7); }
+#navbar .nav-logo{ filter:brightness(0) invert(1); transition:filter .3s; }
+#navbar .navbar-toggler-icon{ filter:invert(1); }
+#navbar .navbar-toggler:focus{ box-shadow:none; }
 
-    color:#bbbdbf;
-
-}
-.website-icons{
-    position: absolute;
-    right: 32px;
-    top: 50%;
-    transform: translateY(-50%);
-
-    display: flex;
-    align-items: center;
-    gap: 28px;
-}
-
-.website-icons a,
-.user-btn{
-    background:none;
-    border:none;
-    color:#111;
-    font-size:28px;
-    cursor:pointer;
-    text-decoration:none;
-}
-
-.user-dropdown{
-    position:relative;
-}
-.mobile-menu-btn{
-    display:none;
-}
-.user-menu{
-    position:absolute;
-    top:45px;
-    right:0;
-
-    width:190px;
-
+/* ===== State: sudah scroll / halaman biasa / menu mobile terbuka (putih) ===== */
+#navbar.nav-sticky,
+#navbar.menu-open{
     background:#fff;
-    border-radius:12px;
+    box-shadow:0 4px 24px rgba(0,0,0,.08);
+}
+#navbar.nav-sticky{ padding:6px 0; }
 
-    box-shadow:0 15px 35px rgba(0,0,0,.15);
+#navbar.nav-sticky .nav-link,
+#navbar.nav-sticky .nav-icon,
+#navbar.menu-open .nav-link,
+#navbar.menu-open .nav-icon{ color:#111; }
 
-    display:none;
+#navbar.nav-sticky .nav-link:hover,
+#navbar.nav-sticky .nav-link.active,
+#navbar.menu-open .nav-link:hover,
+#navbar.menu-open .nav-link.active,
+#navbar.nav-sticky .nav-icon:hover,
+#navbar.menu-open .nav-icon:hover{ color:var(--bs-primary); }
 
-    overflow:hidden;
-
-    z-index:99;
+#navbar.nav-sticky .nav-logo,
+#navbar.menu-open .nav-logo{ filter:none; }
+#navbar.nav-sticky .navbar-toggler-icon,
+#navbar.menu-open .navbar-toggler-icon{ filter:none; }
+#navbar.nav-top::before{
+    content:""; position:absolute; inset:0; z-index:-1;
+    background:linear-gradient(rgba(0,0,0,.45), transparent);
+}
+.nav-icon{ font-size:24px; line-height:1; text-decoration:none; }
+@media (min-width:992px){
+    #navbar .navbar-nav{
+        --bs-navbar-nav-link-padding-x: 1.1rem;   /* jarak kiri-kanan antar menu */
+    }
+    #navbar .nav-link{
+        padding-top: .75rem;
+        padding-bottom: .75rem;
+    }
+    #navbar .navbar-collapse{
+        padding-left: 1.5rem;                     /* jarak menu dari logo */
+    }
 }
 
-.user-menu a,
-.user-menu button{
-
-    width:100%;
-
-    padding:14px 18px;
-
-    display:flex;
-
-    align-items:center;
-
-    gap:10px;
-
-    background:none;
-
-    border:none;
-
-    text-align:left;
-
-    color:#111;
-
-    text-decoration:none;
-
-    cursor:pointer;
-
-    font-size:15px;
+/* Dropdown Layanan sedikit lebih lega */
+#navbar .dropdown-menu{
+    padding: .5rem 0;
+    min-width: 220px;
 }
-
-.user-menu a:hover,
-.user-menu button:hover{
-
-    background:#f5f5f5;
-
+#navbar .dropdown-item{
+    padding: .65rem 1.4rem;
 }
-
-.user-dropdown.open .user-menu{
-
-    display:block;
-
-}
-.menu-dropdown{
-    position:relative;
-}
-.mega-menu{
-    position:absolute;
-    top:55px;
-
-    left:50%;
-
-    transform:translateX(-50%);
-
-    width:360px;
-
-    background:#fff;
-
-    display:none;
-
-    box-shadow:0 15px 35px rgba(0,0,0,.18);
-
-}
-
-.menu-dropdown.open .mega-menu{
-
-    display:block;
-
-}
-.mega-menu a{
-
-    display:block;
-
-    padding:18px 28px;
-
-    color:#111;
-
-    text-decoration:none;
-
-    font-weight:600;
-
-    border-bottom:1px solid rgba(0,0,0,.15);
-
-}
-
-.mega-menu a:last-child{
-
-    border-bottom:none;
-
-}
-
-.mega-menu a:hover{
-
-    background:#bbbdbf;
-
-}
-@media (min-width: 769px) and (max-width: 1200px) {
-
-    .website-navbar {
-        padding: 0 20px;
-        gap: 16px;
-        justify-content: space-between;
-    }
-
-    /* logo masuk alur flex */
-    .website-logo {
-        flex-shrink: 0;
-    }
-
-    .website-logo img {
-        position: static;
-        transform: none;
-        height: 56px;
-        width: auto;
-        display: block;
-    }
-
-    /* menu masuk alur flex, tidak lagi di-center absolut */
-    .website-menu {
-        position: static;
-        transform: none;
-        flex: 1;
-        justify-content: center;
-        gap: 16px;
-        min-width: 0;
-    }
-
-    .website-menu > a,
-    .menu-link {
-        font-size: 12px;
-        white-space: nowrap;
-    }
-
-    .website-icons {
-        position: static;
-        transform: none;
-        flex-shrink: 0;
-        gap: 10px;
-    }
-
-    .website-icons a,
-    .user-btn {
-        font-size: 22px;
-    }
-}
-@media (max-width: 768px) {
-
-    .website-header {
-        top: 12px;
-    }
-
-    .website-navbar {
-        width: calc(100% - 28px);
-        height: 68px;
-        padding: 0 16px;
-
-        display: grid;
-        grid-template-columns: 44px 1fr 44px;
-        align-items: center;
-
-        border-radius: 30px;
-    }
-
-    /* HAMBURGER */
-    .mobile-menu-btn {
-        grid-column: 1;
-
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        position: relative;
-        width: 44px;
-        height: 44px;
-
-        padding: 0;
-        border: none;
-        background: transparent;
-
-        font-size: 30px;
-        line-height: 1;
-
-        cursor: pointer;
-        z-index: 10003;
-    }
-
-    /* LOGO */
-    .website-logo {
-        grid-column: 2;
-
-        display: flex;
-        justify-content: center;
-        align-items: center;
-
-        position: static;
-    }
-
-    .website-logo img {
-        position: static;
-        transform: none;
-
-        height: 64px;
-        width: auto;
-        display: block;
-    }
-
-    /* USER ICON */
-    .website-icons {
-        grid-column: 3;
-
-        position: static;
-        transform: none;
-
-        display: flex;
-        justify-content: flex-end;
-        align-items: center;
-    }
-
-    .website-icons > a {
-        display: none;
-    }
-
-    .website-icons .user-btn {
-        font-size: 30px;
-    }
-
-    /* MOBILE MENU */
-    .website-menu {
-        position: fixed;
-
-        top: 0;
-        left: -340px;
-        transform: none;
-        width: 340px;
-        max-width: 85vw;
-        height: 100vh;
-
-        padding: 90px 24px 30px;
-
-        background: #fff;
-
-        display: flex;
-        flex-direction: column;
-        align-items: stretch;
-
-        overflow-y: auto;
-
-        box-shadow: 8px 0 30px rgba(0, 0, 0, .15);
-
-        transition: left .35s ease;
-
-        z-index: 10002;
-    }
-
-    .website-menu.active {
-        left: 0;
-    }
-
-    .website-menu > a,
-    .website-menu .menu-link {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-
-        width: 100%;
-
-        padding: 16px 0;
-
-        font-size: 14px;
-        font-weight: 600;
-        text-align: left;
-
-        border-bottom: 1px solid #f1f1f1;
-    }
-
-    /* OVERLAY */
-    .mobile-overlay {
-        position: fixed;
-        inset: 0;
-
-        background: rgba(0, 0, 0, .45);
-
-        opacity: 0;
-        visibility: hidden;
-
-        transition: opacity .3s ease;
-
-        z-index: 10001;
-    }
-
-    .mobile-overlay.show {
-        opacity: 1;
-        visibility: visible;
-    }
-
-    /* MEGA MENU */
-    .mega-menu {
-        display: none;
-
-        position: static;
-        left: auto;
-        top: auto;
-        transform: none;
-
-        width: calc(100% - 16px);
-
-        margin: 10px 0 12px 16px;
-
-        padding: 8px 0;
-
-        background: #f8f8f8;
-
-        border-radius: 0 10px 10px 0;
-
-        box-shadow: none;
-        overflow: hidden;
-    }
-
-    .menu-dropdown.open .mega-menu {
-        display: block;
-    }
-
-    .mega-menu a {
-        display: block;
-
-        padding: 12px 18px;
-
-        margin: 0;
-
-        font-size: 13px;
-        color: #555;
-
-        border: none;
-    }
+@media (max-width:991.98px){
+    #navbar .navbar-nav{ padding:18px 0; }
+    #navbar .nav-link{ padding:18px 0; border-bottom:1px solid #f1f1f1; }
 }
 </style>
+
 <script>
 document.addEventListener("DOMContentLoaded", function () {
+    const nav = document.getElementById("navbar");
+    if (!nav) return;
 
-    const menu = document.getElementById("websiteMenu");
-    const btn = document.getElementById("mobileMenuBtn");
-    const overlay = document.getElementById("mobileOverlay");
+    const transparent = nav.dataset.transparent === "1";
+    const collapse = document.getElementById("navbarCollapse");
 
-    if (!menu || !btn || !overlay) {
-        console.error("Navbar mobile element tidak ditemukan.");
-        return;
+    // Transparan -> putih saat scroll
+    function onScroll() {
+        if (!transparent) return;
+        nav.classList.toggle("nav-sticky", window.scrollY > 50);
+        nav.classList.toggle("nav-top", window.scrollY <= 50);
     }
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
 
-    btn.addEventListener("click", function () {
-        menu.classList.toggle("active");
-        overlay.classList.toggle("show");
-    });
-
-    overlay.addEventListener("click", function () {
-        menu.classList.remove("active");
-        overlay.classList.remove("show");
-    });
-
-    document.querySelectorAll(".menu-link").forEach(button => {
-
-        button.addEventListener("click", function (e) {
-            e.preventDefault();
-
-            this.closest(".menu-dropdown")
-                .classList.toggle("open");
-        });
-
-    });
-
-    const userBtn = document.getElementById("userBtn");
-    const userDropdown = document.getElementById("userDropdown");
-
-    if (userBtn && userDropdown) {
-
-        userBtn.addEventListener("click", function (e) {
-            e.stopPropagation();
-
-            userDropdown.classList.toggle("open");
-        });
-
-        document.addEventListener("click", function () {
-            userDropdown.classList.remove("open");
-        });
-
+    // Menu mobile terbuka saat masih di atas: paksa putih supaya teks terbaca
+    if (collapse) {
+        collapse.addEventListener("show.bs.collapse", () => nav.classList.add("menu-open"));
+        collapse.addEventListener("hidden.bs.collapse", () => nav.classList.remove("menu-open"));
     }
-
-    window.addEventListener("resize", function () {
-
-        if (window.innerWidth > 768) {
-
-            menu.classList.remove("active");
-            overlay.classList.remove("show");
-
-            document.querySelectorAll(".menu-dropdown")
-                .forEach(item => {
-                    item.classList.remove("open");
-                });
-
-        }
-
-    });
-
 });
 </script>
