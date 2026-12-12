@@ -128,7 +128,7 @@
             <aside class="svc-side">
                 <div class="svc-card svc-cta">
                     <h3>Tertarik dengan layanan ini?</h3>
-                    <p>Konsultasikan kebutuhanmu langsung dengan tim ZH Picture.</p>
+                    <p>Konsultasikan kebutuhanmu langsung dengan tim Lebih Tersistem.</p>
                     <a href="{{ $waUrl }}" target="_blank" rel="noopener noreferrer" class="svc-btn wa">
                         <i class="ti ti-brand-whatsapp"></i> Hubungi via WhatsApp
                     </a>

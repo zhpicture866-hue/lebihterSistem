@@ -33,15 +33,15 @@ class LayananController extends Controller
             ->simplePaginate(6)
             ->withQueryString();
 
-        // SEO (artesaos/seotools) — dilewati otomatis bila paketnya tidak dipakai di ZH Picture
+        // SEO (artesaos/seotools) — dilewati otomatis bila paketnya tidak dipakai di Lebih Tersistem
         if (class_exists(\Artesaos\SEOTools\Facades\SEOMeta::class)) {
             $desc = Str::limit(trim(preg_replace('/\s+/', ' ', strip_tags((string) $layanan->description))), 160);
-            \Artesaos\SEOTools\Facades\SEOMeta::setTitle($layanan->name . ' - ZH Picture', false);
-            \Artesaos\SEOTools\Facades\SEOMeta::setDescription($desc ?: 'Layanan ' . $layanan->name . ' dari ZH Picture.');
+            \Artesaos\SEOTools\Facades\SEOMeta::setTitle($layanan->name . ' - Lebih Tersistem', false);
+            \Artesaos\SEOTools\Facades\SEOMeta::setDescription($desc ?: 'Layanan ' . $layanan->name . ' dari Lebih Tersistem.');
             \Artesaos\SEOTools\Facades\SEOMeta::setCanonical(url()->current());
         }
 
-        // Nomor WhatsApp admin ZH Picture (format internasional tanpa +). Ganti sesuai nomor asli.
+        // Nomor WhatsApp admin Lebih Tersistem (format internasional tanpa +). Ganti sesuai nomor asli.
         $waNumber = config('services.zh.whatsapp');
         $waText   = urlencode('Halo Lebih Tersistem, saya tertarik dengan layanan ' . $layanan->name . '.');
         $waUrl    = "https://wa.me/{$waNumber}?text={$waText}";

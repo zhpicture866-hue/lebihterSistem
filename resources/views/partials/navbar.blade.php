@@ -127,6 +127,22 @@
     background:linear-gradient(rgba(0,0,0,.45), transparent);
 }
 .nav-icon{ font-size:24px; line-height:1; text-decoration:none; }
+/* Kunci ukuran logo supaya tidak ditimpa CSS Tablar/Tabler */
+#navbar .navbar-brand{
+    padding:0;
+    margin-right:0;
+}
+#navbar .nav-logo{
+    height:48px;
+    width:auto;
+    max-width:none;
+    display:block;
+}
+
+/* Menu tidak boleh pecah jadi dua baris */
+#navbar .nav-link{
+    white-space:nowrap;
+}
 @media (min-width:992px){
     #navbar .navbar-nav{
         --bs-navbar-nav-link-padding-x: 1.1rem;   /* jarak kiri-kanan antar menu */
