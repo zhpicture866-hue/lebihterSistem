@@ -31,11 +31,11 @@
                         <li><a class="dropdown-item py-2" href="{{ route('login') }}"><i class="ti ti-login me-2"></i>Masuk</a></li>
                         <li><a class="dropdown-item py-2" href="{{ route('register') }}"><i class="ti ti-user-plus me-2"></i>Daftar</a></li>
                     @else
-                        <li><a class="dropdown-item py-2" href="{{ route('dashboard') }}"><i class="ti ti-layout-dashboard me-2"></i>Dashboard</a></li>
+                        <li><a class="dropdown-item py-2" href="{{ route('dashboard') }}"><i class="ti ti-layout-dashboard me-2"></i>Beranda</a></li>
                         <li>
                             <form action="{{ route('logout') }}" method="POST">
                                 @csrf
-                                <button type="submit" class="dropdown-item py-2"><i class="ti ti-logout me-2"></i>Logout</button>
+                                <button type="submit" class="dropdown-item py-2"><i class="ti ti-logout me-2"></i>Keluar</button>
                             </form>
                         </li>
                     @endguest

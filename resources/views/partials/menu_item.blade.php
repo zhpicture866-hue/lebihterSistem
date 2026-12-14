@@ -287,7 +287,7 @@ document.querySelectorAll('[data-submenu]').forEach(menu => {
 }
 
 .submenu.show {
-    max-height: 500px;
+    max-height: 2000px;
     opacity: 1;
 }
 
